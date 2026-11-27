@@ -126,7 +126,7 @@ ${items}
     <section class="panel">
       <h2>Compare towns</h2>
       <p>A separate site asks several towns' assistants at once: <a href="${local ? "http://localhost:8082/" : "https://town-hall-confronto.pages.dev/"}">Town comparison</a>.</p>
-      <p class="meta">Independent demo, not the municipalities' official websites. Documents: Ministero dell'Interno (statutes) and the towns' published acts.</p>
+      <p class="meta">Independent demo, not the municipalities' official websites. Documents: Ministero dell'Interno (statutes) and the towns' published acts. Source code: <a href="https://github.com/robertocastiglion/federated-town-hall">GitHub</a> (Apache-2.0).</p>
     </section>
   </main>
 </body>
@@ -395,7 +395,7 @@ function confrontoHtml() {
     </section>
   </main>
   <footer class="site-footer">
-    <p>Agent network: <a href="agent-manifest.json">agent-manifest.json</a> (<code>${CONFRONTO_NETWORK}</code>) · Part of Federated Town Hall · Open source under Apache-2.0.</p>
+    <p>Agent network: <a href="agent-manifest.json">agent-manifest.json</a> (<code>${CONFRONTO_NETWORK}</code>) · Part of Federated Town Hall · <a href="https://github.com/robertocastiglion/federated-town-hall">Open source</a> under Apache-2.0.</p>
   </footer>
 </body>
 </html>

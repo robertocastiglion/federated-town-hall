@@ -381,7 +381,7 @@ function indexHtml() {
   </main>
 
   <footer class="site-footer">
-    <p>Agent network: <a href="agent-manifest.json">agent-manifest.json</a> (<code>${network}</code>) · Part of Federated Town Hall · Open source under Apache-2.0.</p>
+    <p>Agent network: <a href="agent-manifest.json">agent-manifest.json</a> (<code>${network}</code>) · Part of Federated Town Hall · <a href="https://github.com/robertocastiglion/federated-town-hall">Open source</a> under Apache-2.0.</p>
   </footer>
 </body>
 </html>
