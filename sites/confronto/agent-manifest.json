@@ -1,0 +1,82 @@
+{
+  "brand": "Federated Town Hall — Town comparison",
+  "networks": [
+    {
+      "name": "town_comparison",
+      "front_man": "town_comparison_assistant",
+      "hocon": "./town_comparison.network.json",
+      "description": "Ask a question once and compare the answers of several towns, each from its own official documents.",
+      "tags": [
+        "agentified-website",
+        "municipality",
+        "civic",
+        "italy",
+        "comparison"
+      ],
+      "sample_queries": [
+        "In which town do citizens need fewer signatures to call a referendum: Brendola, Lonigo, Sarego?",
+        "Compare the waste tax (TARI) reductions for home composting in Sarego and Brendola.",
+        "How is the city council called in each town, and with how much notice?",
+        "Can you pay my waste tax in Lonigo?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://town-hall-llm-proxy.roberto-castiglion.workers.dev/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://town-hall-comuni.pages.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the town sites in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "town_comparison",
+    "front_man": "town_comparison_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#3b3561"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "town_comparison",
+        "front_man": "town_comparison_assistant",
+        "aliases": [
+          "town_comparison",
+          "town_comparison_assistant"
+        ],
+        "url": "town_comparison"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "list_towns"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "slug": "sarego",
+  "name": "Comune di Sarego",
+  "short": "Sarego",
+  "municipality": "Comune di Sarego (Province of Vicenza, Veneto, Italy)",
+  "tagline": "Public documents of a small Italian town, readable by residents and by other agents.",
+  "theme": "#1f4e79",
+  "proxy": "https://town-hall-llm-proxy.roberto-castiglion.workers.dev/v1",
+  "topics_en": "the municipal statute, the city council regulation and the waste tax (TARI) rules",
+  "topics_short": "statute, council rules and waste tax",
+  "example_keywords": "'TARI riduzione', 'consiglio comunale convocazione', 'referendum'",
+  "placeholder": "TARI riduzione",
+  "documents": [
+    {
+      "id": "sarego-statuto",
+      "file": "sources/raw/sarego-statuto.txt",
+      "title": "Statuto del Comune di Sarego",
+      "topic": "statuto",
+      "source_name": "Ministero dell'Interno, archivio degli statuti comunali",
+      "source_url": "https://dait.interno.gov.it/documenti/statuti/statuto-comune-vi-sarego.pdf"
+    },
+    {
+      "id": "sarego-kb",
+      "file": "sources/prechunked/sarego-kb.json",
+      "prechunked": true,
+      "source_name": "Comune di Sarego, documenti pubblicati (portale Halley)",
+      "include": [
+        "Regolamento TARI aggiornato con deliberazione di Consiglio comunale n. 5/2026",
+        "REGOLAMENTO_CC_27-06-2013 (4)"
+      ]
+    }
+  ],
+  "sample_queries": [
+    "Which official documents does this site have?",
+    "Can a household get a reduction on the waste tax (TARI)? Quote the article.",
+    "How is a meeting of the city council called, and with how much notice?",
+    "Can citizens ask for a referendum? How?",
+    "Can you file my building permit application for me?"
+  ],
+  "test": {
+    "query": "TARI riduzione",
+    "expect_title": "TARI"
+  }
+}

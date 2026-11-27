@@ -1,0 +1,42 @@
+/brendola/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/brendola/brendola_town_hall.network.json
+  Access-Control-Allow-Origin: *
+/brendola/links.json
+  Access-Control-Allow-Origin: *
+/brendola/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/brendola/.well-known/nsdeploy.json
+  Access-Control-Allow-Origin: *
+/brendola/.well-known/nsdeploy-agent.json
+  Access-Control-Allow-Origin: *
+/brendola/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
+/lonigo/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/lonigo/lonigo_town_hall.network.json
+  Access-Control-Allow-Origin: *
+/lonigo/links.json
+  Access-Control-Allow-Origin: *
+/lonigo/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/lonigo/.well-known/nsdeploy.json
+  Access-Control-Allow-Origin: *
+/lonigo/.well-known/nsdeploy-agent.json
+  Access-Control-Allow-Origin: *
+/lonigo/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
+/sarego/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/sarego/sarego_town_hall.network.json
+  Access-Control-Allow-Origin: *
+/sarego/links.json
+  Access-Control-Allow-Origin: *
+/sarego/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/sarego/.well-known/nsdeploy.json
+  Access-Control-Allow-Origin: *
+/sarego/.well-known/nsdeploy-agent.json
+  Access-Control-Allow-Origin: *
+/sarego/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'

@@ -1,0 +1,20 @@
+{
+  // Publisher-funded LLM router for the Federated Town Hall sites.
+  // Secret: DEEPSEEK_API_KEY (wrangler secret put DEEPSEEK_API_KEY; .dev.vars locally).
+  "name": "town-hall-llm-proxy",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "vars": {
+    "UPSTREAM_BASE_URL": "https://api.deepseek.com",
+    // Sites that may use the free allowance. Add the public site origin before deploy.
+    "ALLOWED_ORIGINS": "https://town-hall-comuni.pages.dev,https://town-hall-confronto.pages.dev,https://sarego-town-hall.pages.dev,http://127.0.0.1:8081,http://localhost:8082,http://localhost:8080",
+    // One model call per agent step: a question uses about 2 to 4 calls.
+    "DAILY_LIMIT": "600",
+    "VISITOR_DAILY_LIMIT": "60"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "QUOTA", "class_name": "Quota" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Quota"] }],
+  "observability": { "enabled": true }
+}

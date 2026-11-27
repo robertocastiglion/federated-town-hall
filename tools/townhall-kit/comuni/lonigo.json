@@ -1,0 +1,24 @@
+{
+  "slug": "lonigo",
+  "name": "Comune di Lonigo",
+  "short": "Lonigo",
+  "municipality": "Comune di Lonigo (Province of Vicenza, Veneto, Italy)",
+  "tagline": "The statute of a Veneto town, readable by residents and by other agents.",
+  "theme": "#7a2e1f",
+  "proxy": "https://town-hall-llm-proxy.roberto-castiglion.workers.dev/v1",
+  "topics_en": "the municipal statute (city council, mayor and executive, referendums, citizen participation, ombudsman, finance)",
+  "topics_short": "statute: council, mayor, referendums and participation",
+  "example_keywords": "'referendum', 'consiglio comunale', 'difensore civico', 'consiglio comunale dei ragazzi'",
+  "placeholder": "referendum",
+  "documents": [
+    { "id": "lonigo-statuto", "file": "sources/raw/lonigo-statuto.txt", "title": "Statuto del Comune di Lonigo", "topic": "statuto", "source_name": "Ministero dell'Interno, archivio degli statuti comunali", "source_url": "https://dait.interno.gov.it/documenti/statuti/statuto-comune-vi-lonigo.pdf" }
+  ],
+  "sample_queries": [
+    "Which official documents does this site have?",
+    "Can citizens ask for a referendum? How many signatures are needed?",
+    "What is the children's city council?",
+    "Who replaces the mayor when he is absent?",
+    "Can you pay my waste tax for me?"
+  ],
+  "test": { "query": "referendum", "expect_title": "Statuto del Comune di Lonigo" }
+}

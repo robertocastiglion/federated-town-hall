@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "lonigo_town_hall",
+      "front_man": "lonigo_town_hall_assistant",
+      "aliases": [
+        "lonigo_town_hall",
+        "lonigo_town_hall_assistant"
+      ],
+      "url": "lonigo_town_hall"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "brendola_town_hall",
+      "front_man": "brendola_town_hall_assistant",
+      "aliases": [
+        "brendola_town_hall",
+        "brendola_town_hall_assistant"
+      ],
+      "url": "brendola_town_hall"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

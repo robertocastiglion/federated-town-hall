@@ -1,0 +1,52 @@
+/* Page styles. The assistant's own styles are in styles.css (from the agentify skill). */
+:root {
+  --ns-primary: #1f4e79;
+  --ns-accent: #1f4e79;
+  --page-ink: #1b2430;
+  --page-muted: #5b6573;
+  --page-line: #d9dee5;
+  --page-bg: #f5f3ee;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--page-ink);
+  background: var(--page-bg);
+  line-height: 1.5;
+}
+
+.site-header, main, .site-footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.site-header { padding-top: 40px; padding-bottom: 16px; }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; color: var(--page-muted); margin: 0; }
+h1 { font-size: 2.4rem; margin: .2em 0; }
+.lede { font-size: 1.1rem; color: var(--page-muted); margin: 0; }
+
+.panel, .assistant {
+  background: #fff;
+  border: 1px solid var(--page-line);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+h2 { margin-top: 0; font-size: 1.3rem; }
+
+.row { display: flex; gap: 8px; margin-top: 6px; }
+input[type="search"] { flex: 1; padding: 10px 12px; border: 1px solid var(--page-line); border-radius: 6px; font: inherit; }
+button { padding: 10px 16px; border: 0; border-radius: 6px; background: var(--ns-primary); color: #fff; font: inherit; cursor: pointer; }
+
+.results, .catalog { list-style: none; padding: 0; margin: 16px 0 0; }
+.results li, .catalog li { padding: 10px 0; border-top: 1px solid var(--page-line); }
+.results p { margin: 4px 0 0; color: var(--page-muted); font-size: .95rem; }
+.catalog li { display: flex; flex-direction: column; }
+.meta { color: var(--page-muted); font-size: .85rem; }
+
+.site-footer { padding-bottom: 40px; color: var(--page-muted); font-size: .9rem; }

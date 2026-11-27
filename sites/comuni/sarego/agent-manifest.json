@@ -1,0 +1,81 @@
+{
+  "brand": "Comune di Sarego Assistant",
+  "networks": [
+    {
+      "name": "sarego_town_hall",
+      "front_man": "sarego_town_hall_assistant",
+      "hocon": "./sarego_town_hall.network.json",
+      "description": "Ask about the Comune di Sarego's statute, council rules and waste tax. Answers quote the official documents.",
+      "tags": [
+        "agentified-website",
+        "municipality",
+        "civic",
+        "italy"
+      ],
+      "sample_queries": [
+        "Which official documents does this site have?",
+        "Can a household get a reduction on the waste tax (TARI)? Quote the article.",
+        "How is a meeting of the city council called, and with how much notice?",
+        "Can citizens ask for a referendum? How?",
+        "Can you file my building permit application for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://town-hall-llm-proxy.roberto-castiglion.workers.dev/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "sarego_town_hall",
+    "front_man": "sarego_town_hall_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f4e79"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "sarego_town_hall",
+        "front_man": "sarego_town_hall_assistant",
+        "aliases": [
+          "sarego_town_hall",
+          "sarego_town_hall_assistant"
+        ],
+        "url": "sarego_town_hall"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_state",
+      "search_documents"
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Town comparison — Federated Town Hall</title>
+  <meta name="description" content="Ask once, compare several Italian towns. Each answer comes from the town's own agent network and official documents.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="page.css">
+  <style>:root { --ns-primary: #3b3561; --ns-accent: #3b3561; }</style>
+  <script type="module" src="js/towns.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <p class="eyebrow">Federated Town Hall · comparison</p>
+    <h1>Ask once, compare towns</h1>
+    <p class="lede">For journalists, councillors and residents. This site holds no town data: it asks each town's own agent network, published on the town's site, and shows the answers side by side.</p>
+  </header>
+  <main>
+    <section class="panel" aria-labelledby="towns-heading">
+      <h2 id="towns-heading">Towns you can compare</h2>
+      <ul id="towns" class="catalog"><li>Loading…</li></ul>
+      <p class="meta">Before contacting a town, the assistant asks you on a card. Each town answers only from its own published documents.</p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Compare</h2>
+      <p>Ask one question; the assistant asks each town and builds a table with sources.</p>
+      <p class="assistant-note">Your question, and the towns' answers, go to the LLM provider in the settings below: by default this site's own router, or your provider if you add a key. Answers summarise public documents: they are not legal advice or an official reply of any municipality.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p>Agent network: <a href="agent-manifest.json">agent-manifest.json</a> (<code>town_comparison</code>) · Part of Federated Town Hall · Open source under Apache-2.0.</p>
+  </footer>
+</body>
+</html>

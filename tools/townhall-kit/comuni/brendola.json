@@ -1,0 +1,25 @@
+{
+  "slug": "brendola",
+  "name": "Comune di Brendola",
+  "short": "Brendola",
+  "municipality": "Comune di Brendola (Province of Vicenza, Veneto, Italy)",
+  "tagline": "Statute and waste tax rules of a Veneto town, readable by residents and by other agents.",
+  "theme": "#2f5d3a",
+  "proxy": "https://town-hall-llm-proxy.roberto-castiglion.workers.dev/v1",
+  "topics_en": "the municipal statute (city council, mayor and executive, referendums, citizen participation) and the waste tax (TARI) regulation",
+  "topics_short": "statute and waste tax (TARI) rules",
+  "example_keywords": "'TARI riduzioni', 'compostaggio', 'referendum', 'consiglio comunale'",
+  "placeholder": "TARI riduzioni",
+  "documents": [
+    { "id": "brendola-statuto", "file": "sources/raw/brendola-statuto.txt", "title": "Statuto del Comune di Brendola", "topic": "statuto", "source_name": "Ministero dell'Interno, archivio degli statuti comunali", "source_url": "https://dait.interno.gov.it/documenti/statuti/statuto-comune-vi-brendola.pdf" },
+    { "id": "brendola-tari", "file": "sources/raw/brendola-tari.txt", "title": "Regolamento TARI del Comune di Brendola (aggiornato alla delibera C.C. n. 27 del 03.06.2025)", "topic": "tributi", "date": "2025-06-03", "source_name": "Regolamento TARI vigente, copia pubblicata da informaimpresa.it", "source_url": "https://www.informaimpresa.it/wp-content/uploads/2026/09/BRENDOLA-REGOLAMENTO-TARI-VIGENTE.pdf" }
+  ],
+  "sample_queries": [
+    "Which official documents does this site have?",
+    "Can a household get a reduction on the waste tax (TARI)? Quote the article.",
+    "Can citizens ask for a referendum? How?",
+    "How is the city council called?",
+    "Can you book an appointment at the registry office for me?"
+  ],
+  "test": { "query": "TARI riduzioni", "expect_title": "TARI" }
+}
