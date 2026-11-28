@@ -13,6 +13,7 @@
   "documents": [
     { "id": "lonigo-statuto", "file": "sources/raw/lonigo-statuto.txt", "title": "Statuto del Comune di Lonigo", "topic": "statuto", "source_name": "Ministero dell'Interno, archivio degli statuti comunali", "source_url": "https://dait.interno.gov.it/documenti/statuti/statuto-comune-vi-lonigo.pdf" }
   ],
+  "budget": { "istat_code": "024052" },
   "sample_queries": [
     "Which official documents does this site have?",
     "Can citizens ask for a referendum? How many signatures are needed?",

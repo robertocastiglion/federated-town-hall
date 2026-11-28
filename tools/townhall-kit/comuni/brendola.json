@@ -14,6 +14,7 @@
     { "id": "brendola-statuto", "file": "sources/raw/brendola-statuto.txt", "title": "Statuto del Comune di Brendola", "topic": "statuto", "source_name": "Ministero dell'Interno, archivio degli statuti comunali", "source_url": "https://dait.interno.gov.it/documenti/statuti/statuto-comune-vi-brendola.pdf" },
     { "id": "brendola-tari", "file": "sources/raw/brendola-tari.txt", "title": "Regolamento TARI del Comune di Brendola (aggiornato alla delibera C.C. n. 27 del 03.06.2025)", "topic": "tributi", "date": "2025-06-03", "source_name": "Regolamento TARI vigente, copia pubblicata da informaimpresa.it", "source_url": "https://www.informaimpresa.it/wp-content/uploads/2026/09/BRENDOLA-REGOLAMENTO-TARI-VIGENTE.pdf" }
   ],
+  "budget": { "istat_code": "024015" },
   "sample_queries": [
     "Which official documents does this site have?",
     "Can a household get a reduction on the waste tax (TARI)? Quote the article.",

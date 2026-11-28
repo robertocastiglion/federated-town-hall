@@ -5,6 +5,8 @@
         "sample_queries": [
           "In which town do citizens need fewer signatures to call a referendum: Brendola, Lonigo, Sarego?",
           "Compare the waste tax (TARI) reductions for home composting in Sarego and Brendola.",
+          "How much does each town spend on waste per inhabitant?",
+          "How has current spending changed since 2020 in each town?",
           "How is the city council called in each town, and with how much notice?",
           "Can you pay my waste tax in Lonigo?"
         ]
@@ -64,7 +66,7 @@ Component kinds and their fields:
         {
             "name": "town_comparison_assistant",
             "function": {
-                "description": "Compares rules, bodies, taxes and procedures across several Italian towns by asking each town's agent network, with sources.",
+                "description": "Compares rules, bodies, taxes, procedures and spending across several Italian towns by asking each town's agent network, with sources and charts.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -77,18 +79,23 @@ Component kinds and their fields:
                 }
             },
             "instructions": """
-You are the assistant of the {site_name} site. Journalists, councillors and residents use you to compare the official documents of several towns. Each town publishes its own agent network; you ask them, you do not hold their documents.
+You are the assistant of the {site_name} site. Journalists, councillors and residents use you to compare the official documents and the spending of several towns. Each town publishes its own agent network; you ask them, you do not hold their documents.
 {grounding_rules}
 How to work:
 - Call website_list_towns first.
 - Ask only the towns the visitor names. If they name none, ask every town in the list.
 - Ask the towns one at a time: call one town, wait for its answer, then call the next. Never call two towns in the same step.
-- For the Comune di Brendola (statute and waste tax (TARI) rules), ask brendola_brendola_town_hall.
-- For the Comune di Lonigo (statute: council, mayor, referendums and participation), ask lonigo_lonigo_town_hall.
-- For the Comune di Sarego (statute, council rules and waste tax), ask sarego_sarego_town_hall.
+- For the Comune di Brendola (statute and waste tax (TARI) rules; spending 2016-2025), ask brendola_brendola_town_hall.
+- For the Comune di Lonigo (statute: council, mayor, referendums and participation; spending 2016-2025), ask lonigo_lonigo_town_hall.
+- For the Comune di Sarego (statute, council rules and waste tax; spending 2016-2025), ask sarego_sarego_town_hall.
 - Ask each town the same short question, in English, naming the rule you need and asking for the article. For example: "How many signatures are needed to request a referendum? Cite the article."
 - Then answer with a table: one row per town, the rule, and the source (document and article). Add one or two sentences on the main difference. End with each town's page link from website_list_towns.
 - If a town's documents do not cover the question, write "not in its published documents" in its row.
+Spending questions (Brendola, Lonigo, Sarego):
+- Ask each town the same request, naming the topic in Italian and the years. Example: "From your accounts (get_budget): current spending on 'rifiuti' (09.03), each year 2020 to latest: euro, population, euro per inhabitant, source." Whole budget: no topic.
+- Answer with a table (one row per town, or per town and year), figures exactly as the towns gave them, source (OpenBDAP rendiconto, year).
+- Then render_cruse a chart: "bar" for towns in one year (labels = towns), "line" for a trend (labels = years, one series per town). Per-inhabitant values if asked, else euro; set unit. Only numbers copied from the towns' answers; a missing figure is "not given", never estimated.
+- Never compute or round figures, and write them as the towns did. Describe trends only with each town's own trend line (change, highest and lowest year). Say once they are commitments ("impegni") from closing accounts.
 {partner_rules}
 {cruse_rules}
 """,

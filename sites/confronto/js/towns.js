@@ -4,7 +4,7 @@ export const TOWNS = [
     "slug": "brendola",
     "name": "Comune di Brendola",
     "short": "Brendola",
-    "topics": "statute and waste tax (TARI) rules",
+    "topics": "statute and waste tax (TARI) rules; spending 2016-2025",
     "page": "https://town-hall-comuni.pages.dev/brendola/",
     "network": "https://town-hall-comuni.pages.dev/brendola/brendola_town_hall"
   },
@@ -12,7 +12,7 @@ export const TOWNS = [
     "slug": "lonigo",
     "name": "Comune di Lonigo",
     "short": "Lonigo",
-    "topics": "statute: council, mayor, referendums and participation",
+    "topics": "statute: council, mayor, referendums and participation; spending 2016-2025",
     "page": "https://town-hall-comuni.pages.dev/lonigo/",
     "network": "https://town-hall-comuni.pages.dev/lonigo/lonigo_town_hall"
   },
@@ -20,7 +20,7 @@ export const TOWNS = [
     "slug": "sarego",
     "name": "Comune di Sarego",
     "short": "Sarego",
-    "topics": "statute, council rules and waste tax",
+    "topics": "statute, council rules and waste tax; spending 2016-2025",
     "page": "https://town-hall-comuni.pages.dev/sarego/",
     "network": "https://town-hall-comuni.pages.dev/sarego/sarego_town_hall"
   }

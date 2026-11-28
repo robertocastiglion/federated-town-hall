@@ -13,7 +13,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I compare the official documents of Brendola, Lonigo, Sarego. I ask each town's own assistant, after you allow it, and show the answers side by side with their sources.";
+  static GREETING = "I compare the official documents and spending of Brendola, Lonigo, Sarego. I ask each town's own assistant, after you allow it, and show the answers side by side with their sources.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

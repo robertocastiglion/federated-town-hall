@@ -16,6 +16,8 @@
       "sample_queries": [
         "In which town do citizens need fewer signatures to call a referendum: Brendola, Lonigo, Sarego?",
         "Compare the waste tax (TARI) reductions for home composting in Sarego and Brendola.",
+        "How much does each town spend on waste per inhabitant?",
+        "How has current spending changed since 2020 in each town?",
         "How is the city council called in each town, and with how much notice?",
         "Can you pay my waste tax in Lonigo?"
       ]

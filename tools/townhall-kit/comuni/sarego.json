@@ -30,6 +30,7 @@
       ]
     }
   ],
+  "budget": { "istat_code": "024098" },
   "sample_queries": [
     "Which official documents does this site have?",
     "Can a household get a reduction on the waste tax (TARI)? Quote the article.",

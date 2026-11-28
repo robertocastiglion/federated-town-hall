@@ -83,6 +83,7 @@ export class TownHallPage {
   useData(data, prebuilt = null) {
     this.source = data.source || "";
     this.municipality = data.municipality || "";
+    this.budget = data.budget || null;
     const byTitle = new Map();
     for (const chunk of data.chunks) {
       this.chunks.set(chunk.id, chunk);
@@ -113,6 +114,7 @@ export class TownHallPage {
       documentCount: this.documents.length,
       documents: this.documents.map((d) => ({ ...d })),
       lastSearch: this.lastSearch ? { ...this.lastSearch } : null,
+      ...(this.budget ? { budget: { ...this.budget, how: "Ask get_budget for exact spending figures by year, mission and programme." } } : {}),
     };
   }
 
@@ -206,6 +208,16 @@ export class App {
         return item;
       }),
     );
+    if (state.budget) {
+      const item = document.createElement("li");
+      const title = document.createElement("strong");
+      title.textContent = `Spending ${state.budget.years}`;
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = `closing accounts by mission and programme · ${state.budget.source} · ask the assistant`;
+      item.append(title, meta);
+      target.append(item);
+    }
   }
 
   static renderResults(target, result) {

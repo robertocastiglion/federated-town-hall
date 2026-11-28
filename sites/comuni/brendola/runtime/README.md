@@ -129,6 +129,12 @@ Added files:
   parses with `DOMParser` out of the live page, and loads no script but its own sandbox
   worker.
 
+Federated Town Hall edit (`ui.js`, 28/11/2026): the "Agents working for you" panel
+keeps one card per partner network, keyed by host and network name, not by host alone.
+Several towns publish their networks in subfolders of one site; keyed by host, their
+cards merged into one, with one town's name and another town's address. Keep this edit
+when copying a newer runtime here, until the skill's copy fixes it.
+
 Protocol name: `nsdeploy`. Use it for `<protocol_name>` in `agent-manifest.json`. It
 names the discovery files, such as `.well-known/nsdeploy.json`, that nsdeploy's tools read.
 

@@ -5,7 +5,7 @@
       "name": "sarego_town_hall",
       "front_man": "sarego_town_hall_assistant",
       "hocon": "./sarego_town_hall.network.json",
-      "description": "Ask about the Comune di Sarego's statute, council rules and waste tax. Answers quote the official documents.",
+      "description": "Ask about the Comune di Sarego's statute, council rules and waste tax, and its spending 2016-2025. Answers quote the official documents and accounts.",
       "tags": [
         "agentified-website",
         "municipality",
@@ -75,7 +75,8 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_site_state",
-      "search_documents"
+      "search_documents",
+      "get_budget"
     ]
   }
 }

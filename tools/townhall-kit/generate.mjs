@@ -6,7 +6,7 @@
 // The config names the documents (plain text, or prechunked JSON). The script writes
 // sites/<slug>/ with the page, data, actions, network, manifest and tests, then runs
 // the agentify skill's build to produce and validate <slug>_town_hall.network.json.
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -22,6 +22,7 @@ let network;
 let front;
 let out;
 let sources;
+let budget;
 
 /**
  * Generate one town's site.
@@ -78,9 +79,25 @@ export function generateTown(configPath, options = {}) {
   mkdirSync(join(out, "tests"), { recursive: true });
 
   sources = [...new Set(config.documents.map((d) => d.source_name).filter(Boolean))].join("; ");
+  budget = null;
+  if (config.budget) {
+    // Spending data, extracted by budget.mjs from OpenBDAP and ISTAT open data.
+    const file = join(ROOT, "sources/budget", `${config.slug}.json`);
+    if (!existsSync(file)) throw new Error(`${file} not found: run node tools/townhall-kit/budget.mjs`);
+    const data = JSON.parse(readFileSync(file, "utf8"));
+    writeFileSync(join(out, "data/budget.json"), JSON.stringify(data));
+    budget = {
+      years: `${data.years[0]}-${data.years.at(-1)}`,
+      first_year: data.years[0],
+      last_year: data.years.at(-1),
+      population_years: Object.keys(data.population.values).join(", "),
+      source: data.source.name,
+      url: data.source.url,
+    };
+  }
   writeFileSync(
     join(out, "data/documents.json"),
-    JSON.stringify({ municipality: config.municipality, source: sources, chunks }),
+    JSON.stringify({ municipality: config.municipality, source: sources, budget, chunks }),
   );
   // Prebuilt search index: each bridge frame loads it instead of indexing again.
   writeFileSync(join(out, "data/index.json"), JSON.stringify(buildIndex(chunks)));
@@ -99,6 +116,7 @@ export function generateTown(configPath, options = {}) {
   writeFileSync(join(out, "index.html"), indexHtml());
   if (options.headersFile !== false) writeFileSync(join(out, "_headers"), headers());
   writeFileSync(join(out, "tests/search.test.mjs"), testFile());
+  if (budget) writeFileSync(join(out, "tests/budget.test.mjs"), budgetTestFile());
 
   // 3. Build and validate the network with the agentify skill.
   execFileSync(process.execPath, [
@@ -108,22 +126,22 @@ export function generateTown(configPath, options = {}) {
     join(out, "agent-manifest.json"),
   ], { stdio: options.quiet ? "pipe" : "inherit" });
   console.log(`${config.name}: ${chunks.length} chunks from ${config.documents.length} documents -> ${out}`);
-  return { config, network, front, chunks: chunks.length };
+  return { config, network, front, chunks: chunks.length, budget };
 
 }
 
 // ---------------------------------------------------------------------------
 
 function topicsLine() {
-  return config.topics_en;
+  return budget ? `${config.topics_en}; and its spending ${budget.years} from the official closing accounts` : config.topics_en;
 }
 
 function searchDescription(bridge) {
-  return `Full-text search over the ${config.name}'s official documents (${topicsLine()}). Returns up to 8 sections with title, article, source link and an excerpt of the official text. Documents are in Italian: search with Italian keywords (for example ${config.example_keywords}). Call it before answering any question about rules, taxes, bodies or procedures, and again with other words if nothing fits. Changes nothing${bridge ? "" : " on the page"}.`;
+  return `Full-text search over the ${config.name}'s official documents (${config.topics_en}). Returns up to 8 sections with title, article, source link and an excerpt of the official text. Documents are in Italian: search with Italian keywords (for example ${config.example_keywords}). Call it before answering any question about rules, taxes, bodies or procedures, and again with other words if nothing fits. Changes nothing${bridge ? "" : " on the page"}.`;
 }
 
 function catalogDescription() {
-  return `List the official documents of the ${config.name} that this site holds (title, topic, number of sections, source link) and the data source. Call it when asked what documents or topics are available, before searching.`;
+  return `List the official documents of the ${config.name} that this site holds (title, topic, number of sections, source link), the data source, and the years of spending data when there are any. Call it when asked what documents or topics are available, before searching.`;
 }
 
 function actionBody(bridge) {
@@ -152,7 +170,28 @@ function actionBody(bridge) {
       },
       execute: (args) => ${target}.searchDocuments(args.query, args.limit ?? 5),
     }`,
+    budget: `{
+      name: "get_budget",
+      description: ${JSON.stringify(budgetDescription())},
+      effect: "read",${extra}
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          from_year: { type: "integer", minimum: ${budget?.first_year ?? 2016}, maximum: ${budget?.last_year ?? 2025}, description: "First year. Default: the latest year." },
+          to_year: { type: "integer", minimum: ${budget?.first_year ?? 2016}, maximum: ${budget?.last_year ?? 2025}, description: "Last year. Default: from_year, or the latest year when only from_year is given." },
+          topic: { type: "string", maxLength: 80, description: "Mission or programme: a code such as '09' or '09.03', or Italian words from its name such as 'rifiuti', 'istruzione', 'polizia locale', 'viabilita'. Leave out for the whole budget." },
+          spending: { type: "string", enum: ["current_and_capital", "current", "capital", "all"], description: "Which spending titles. Default current_and_capital (Titoli 1 and 2)." },
+          breakdown: { type: "boolean", description: "Also return one row per mission (or per programme inside one mission) and year. Default false." },
+        },
+      },
+      execute: (args) => ${bridge ? "BridgeActions.budget" : "budget"}.getBudget(args),
+    }`,
   };
+}
+
+function budgetDescription() {
+  return `Exact spending figures of the ${config.name} from its closing accounts (rendiconto), ${budget?.years}, by year, mission and programme: commitments (impegni) and payments in euro, the resident population on 1 January (ISTAT, ${budget?.population_years}) and the commitments per inhabitant. Source: OpenBDAP (Ministry of Economy and Finance). Call it for any question about how much the town spends, on what, per inhabitant, or how spending changed. Changes nothing.`;
 }
 
 function siteActions() {
@@ -160,10 +199,13 @@ function siteActions() {
   return `// Generated by tools/townhall-kit/generate.mjs. Edit the config, not this file.
 // Registers the site's read-only operations with the agent runtime.
 import { App } from "./js/app.js";
+${budget ? `import { TownBudget } from "./js/budget.js";
 
+const budget = new TownBudget();
+` : ""}
 export function registerActions(actions) {
   actions.register(${a.catalog});
-  actions.register(${a.search});
+  actions.register(${a.search});${budget ? `\n  actions.register(${a.budget});` : ""}
 }
 `;
 }
@@ -171,16 +213,16 @@ export function registerActions(actions) {
 function bridgeActions() {
   const a = actionBody(true);
   return `// Generated by tools/townhall-kit/generate.mjs. Edit the config, not this file.
-// Reads shared with every other agent site: the documents are public.
+// Reads shared with every other agent site: the documents and the accounts are public.
 import { TownHallPage } from "../js/app.js";
-
+${budget ? `import { TownBudget } from "../js/budget.js";\n` : ""}
 class BridgeActions {
-  static page = new TownHallPage();
+  static page = new TownHallPage();${budget ? "\n  static budget = new TownBudget();" : ""}
 }
 
 export function registerActions(actions) {
   actions.register(${a.catalog});
-  actions.register(${a.search});
+  actions.register(${a.search});${budget ? `\n  actions.register(${a.budget});` : ""}
 }
 `;
 }
@@ -191,7 +233,7 @@ function hocon() {
 # Edit the config in tools/townhall-kit/comuni/, then generate again.
 {
     "metadata": {
-        "description": ${JSON.stringify(`Answers questions about the ${config.name}'s official documents, quoting title and article.`)},
+        "description": ${JSON.stringify(`Answers questions about the ${config.name}'s official documents, quoting title and article${budget ? `, and about its spending ${budget.years} with exact figures` : ""}.`)},
         "sample_queries": [
 ${samples}
         ]
@@ -245,7 +287,7 @@ Component kinds and their fields:
         {
             "name": ${JSON.stringify(front)},
             "function": {
-                "description": ${JSON.stringify(`Answers questions about the rules, bodies, taxes and procedures of the ${config.name} (Italy), from its official documents, with citations.`)},
+                "description": ${JSON.stringify(`Answers questions about the rules, bodies, taxes and procedures of the ${config.name} (Italy), from its official documents${budget ? `, and its spending ${budget.years} from the official accounts` : ""}, with citations.`)},
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -264,12 +306,22 @@ How to work:
 - Search with website_search_documents before you answer. Use Italian keywords. If the first search misses, try once or twice with other words.
 - Answer in two to six sentences, then list the sources you used.
 - When another agent site calls you, answer for its visitor in the same way: facts with sources, no questions back.
-{cruse_rules}
+${budget ? budgetInstructions() : ""}{cruse_rules}
 """,
             "tools": []
         }
     ]
 }
+`;
+}
+
+function budgetInstructions() {
+  return `Spending questions (how much, on what, per inhabitant, trends, ${budget.years}):
+- Call website_get_budget. Do not search the documents for amounts. Pass topic as an Italian word or code (waste = "rifiuti" or "09.03"; schools = "istruzione"; roads = "viabilita"). If it refuses the topic, pick a mission from the list it returns and call again.
+- For "since 2020" or a trend, pass from_year and to_year in one call. For "current spending" pass spending "current"; otherwise keep the default.
+- Report the figures exactly as returned, in euro with cents, written as in the result (dot for decimals, no thousands separators), with the year, the measure (commitments, "impegni") and the source: "OpenBDAP (MEF), rendiconto <year>". For per-inhabitant values use commitments_per_inhabitant and the population as returned. Never compute, round or estimate figures yourself.
+- For a trend, describe it only with the result's trend object (change, change_percent, highest and lowest year); never infer peaks or directions from the rows.
+- When another agent site asks, answer with a compact table: year, commitments in euro, population, commitments per inhabitant; then the trend line (change, change_percent, highest and lowest year) when there is one; then the source line.
 `;
 }
 
@@ -280,7 +332,7 @@ function manifest() {
       name: network,
       front_man: front,
       hocon: `./${network}.network.json`,
-      description: `Ask about the ${config.name}'s ${config.topics_short}. Answers quote the official documents.`,
+      description: `Ask about the ${config.name}'s ${config.topics_short}${budget ? `, and its spending ${budget.years}` : ""}. Answers quote the official documents${budget ? " and accounts" : ""}.`,
       tags: ["agentified-website", "municipality", "civic", "italy"],
       sample_queries: config.sample_queries,
     }],
@@ -318,7 +370,7 @@ function manifest() {
       version: 1,
       module: "./site-actions.js",
       bridge: "./bridge/action-bridge.html",
-      agentTools: ["get_site_state", "search_documents"],
+      agentTools: ["get_site_state", "search_documents", ...(budget ? ["get_budget"] : [])],
     },
   };
 }
@@ -428,6 +480,82 @@ test("search refuses a too short query without throwing", async () => {
 test("search caps the number of results", async () => {
   const result = await page.searchDocuments("comune", 50);
   assert.ok(result.results.length <= 8);
+});
+`;
+}
+
+function budgetTestFile() {
+  return `// Generated by tools/townhall-kit/generate.mjs.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { TownBudget } from "../js/budget.js";
+
+const budget = new TownBudget();
+const data = JSON.parse(readFileSync(new URL("../data/budget.json", import.meta.url), "utf8"));
+const last = data.years.at(-1);
+const sum = (rows, i) => Math.round(rows.reduce((s, r) => s + r[i], 0) * 100) / 100;
+
+test("budget covers ${budget.years} with population", () => {
+  assert.equal(data.municipality, ${JSON.stringify(config.name)});
+  assert.equal(\`\${data.years[0]}-\${last}\`, ${JSON.stringify(budget.years)});
+  assert.ok(data.population.values[last] > 0);
+});
+
+test("default answer is the latest year, current and capital spending", async () => {
+  const result = await budget.getBudget({});
+  assert.equal(result.ok, true);
+  assert.equal(result.rows.length, 1);
+  const row = result.rows[0];
+  assert.equal(row.year, last);
+  assert.equal(row.commitments, sum(data.rows.filter((r) => r[0] === last && r[3] <= 2), 4));
+  assert.equal(row.commitments_per_inhabitant, Math.round((row.commitments / row.population) * 100) / 100);
+  assert.ok(result.source.files[last].includes("openbdap.rgs.mef.gov.it"));
+});
+
+test("waste finds programme 09.03 and sums it exactly", async () => {
+  for (const topic of ["rifiuti", "waste", "09.03"]) {
+    const result = await budget.getBudget({ topic, from_year: 2020, to_year: last, spending: "current" });
+    assert.equal(result.ok, true, topic);
+    assert.deepEqual(result.topic, [\`programme 09.03 \${data.missions["09"]} / \${data.programmes["09.03"]}\`]);
+    assert.equal(result.rows.length, last - 2019);
+    for (const row of result.rows) {
+      assert.equal(row.commitments, sum(data.rows.filter((r) => r[0] === row.year && r[2] === "09.03" && r[3] === 1), 4));
+    }
+  }
+});
+
+test("trend is computed from the returned rows", async () => {
+  const result = await budget.getBudget({ topic: "rifiuti", from_year: 2020, to_year: last, spending: "current" });
+  const t = result.trend.commitments;
+  const values = result.rows.map((r) => r.commitments);
+  assert.equal(t.from.value, values[0]);
+  assert.equal(t.to.value, values.at(-1));
+  assert.equal(t.change, Math.round((values.at(-1) - values[0]) * 100) / 100);
+  assert.equal(t.highest.value, Math.max(...values));
+  assert.equal(t.lowest.value, Math.min(...values));
+  assert.equal(result.rows.find((r) => r.commitments === t.highest.value).year, t.highest.year);
+  const single = await budget.getBudget({ from_year: last });
+  assert.equal(single.trend, undefined);
+});
+
+test("mission breakdown adds up to the whole budget", async () => {
+  const whole = await budget.getBudget({ from_year: last, spending: "all" });
+  const parts = await budget.getBudget({ from_year: last, spending: "all", breakdown: true });
+  assert.equal(parts.ok, true);
+  assert.equal(Math.round(parts.breakdown.reduce((s, b) => s + b.commitments, 0) * 100) / 100, whole.rows[0].commitments);
+});
+
+test("refusals explain what to do", async () => {
+  const year = await budget.getBudget({ from_year: 1990 });
+  assert.equal(year.ok, false);
+  assert.equal(year.field, "from_year");
+  const topic = await budget.getBudget({ topic: "spaceport" });
+  assert.equal(topic.ok, false);
+  assert.ok(topic.missions.length > 10);
+  const big = await budget.getBudget({ from_year: data.years[0], to_year: last, breakdown: true });
+  assert.equal(big.ok, false);
+  assert.equal(big.field, "breakdown");
 });
 `;
 }

@@ -5,7 +5,7 @@
       "name": "brendola_town_hall",
       "front_man": "brendola_town_hall_assistant",
       "hocon": "./brendola_town_hall.network.json",
-      "description": "Ask about the Comune di Brendola's statute and waste tax (TARI) rules. Answers quote the official documents.",
+      "description": "Ask about the Comune di Brendola's statute and waste tax (TARI) rules, and its spending 2016-2025. Answers quote the official documents and accounts.",
       "tags": [
         "agentified-website",
         "municipality",
@@ -75,7 +75,8 @@
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "get_site_state",
-      "search_documents"
+      "search_documents",
+      "get_budget"
     ]
   }
 }

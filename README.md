@@ -32,7 +32,7 @@ comparison assistant asks Sarego, Lonigo and Brendola one at a time and answers:
 | `tools/townhall-kit/` | The kit: turns a town's public documents into a conforming agent site |
 | `sources/` | Plain text of the public documents (statutes from the Ministry of the Interior archive, town regulations) |
 | `proxy/` | Publisher-funded LLM router (Cloudflare Worker): visitors chat without a key |
-| `tools/agentify-website/` | The challenge's agentify skill and browser runtime (Apache-2.0, unchanged copy) |
+| `tools/agentify-website/` | The challenge's agentify skill and browser runtime (Apache-2.0); one edit in `runtime/ui.js`, see its README |
 
 ## Build and run
 
@@ -60,7 +60,10 @@ Tests: `node --test "sites/comuni/<town>/tests/*.test.mjs"`.
    `dait.interno.gov.it/documenti/statuti/`, with `pdftotext -layout`.
 2. Write `tools/townhall-kit/comuni/<town>.json` (copy `lonigo.json`): names, documents
    with title and source link, topics, sample questions, one test search.
-3. Run `node tools/townhall-kit/build.mjs`. The comparison site picks the town up.
+3. Optional, spending data: add `"budget": { "istat_code": "<province><town>" }` to the
+   config (for example `"024098"` for Sarego), put the OpenBDAP and ISTAT files in
+   `sources/raw/bdap/` (see below) and run `node tools/townhall-kit/budget.mjs`.
+4. Run `node tools/townhall-kit/build.mjs`. The comparison site picks the town up.
 
 The kit splits each document into articles (`chunk.mjs`), builds the search index once
 (`data/index.json`), and writes the page, the read-only actions shared with every agent
@@ -72,8 +75,12 @@ that folder plus `<town>_town_hall`.
 
 ## Design notes
 
-- **Read-only.** Towns share only `get_site_state` and `search_documents`, with
-  `callerOrigins: ["*"]`: the documents are public.
+- **Read-only.** Towns share only `get_site_state`, `search_documents` and
+  `get_budget`, with `callerOrigins: ["*"]`: documents and accounts are public.
+- **Exact figures.** `get_budget` returns spending by year, mission and programme
+  (commitments and payments in euro, population, euro per inhabitant) with the source
+  file of each year. The assistants are told to copy figures, never to compute them; the
+  comparison site turns the towns' figures into a table and a chart.
 - **Light bridges.** A caller runs each partner action in a hidden frame on the
   partner's origin and gives it 10 seconds to start. Towns on one origin share a thread,
   so the index is prebuilt, data load on first search, and the comparison assistant
@@ -92,8 +99,19 @@ spending cap is the prepaid DeepSeek balance.
 
 ## Data
 
-Only public documents. This project is independent and is not any municipality's
-official website. Answers summarise public documents and are not legal advice.
+Only public documents and open data. This project is independent and is not any
+municipality's official website. Answers summarise public documents and are not legal
+advice.
+
+Spending: closing accounts (rendiconto) 2016-2025 from
+[OpenBDAP](https://openbdap.rgs.mef.gov.it/it/FET/Analizza) (Ministry of Economy and
+Finance, RGS), file "Rendiconto - Schemi di bilancio" for Veneto, table "Spese"
+(commitments, `Impegni`, and payments by mission, programme and title). Population:
+ISTAT residents on 1 January (POSAS, 2019-2025; earlier years have no per-inhabitant
+values). `tools/townhall-kit/budget.mjs` reads the downloaded zip files
+(`sources/raw/bdap/bdap_rendiconto_<year>_veneto.zip`, `istat_posas_<year>.zip`, not in
+git) and writes `sources/budget/<town>.json`. The per-mission sums match OpenBDAP's own
+"Spese Riepilogo Missioni" table for every town and year.
 
 ## Licence
 
