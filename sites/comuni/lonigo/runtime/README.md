@@ -135,6 +135,10 @@ Several towns publish their networks in subfolders of one site; keyed by host, t
 cards merged into one, with one town's name and another town's address. Keep this edit
 when copying a newer runtime here, until the skill's copy fixes it.
 
+Federated Town Hall edit (`action-transport.js`, 28/11/2026): a hidden bridge frame
+has 30 seconds, not 10, to announce it is ready. Cold bridges on the public host took
+6.5 to 9 seconds, so 10 seconds often opened the fallback window.
+
 Protocol name: `nsdeploy`. Use it for `<protocol_name>` in `agent-manifest.json`. It
 names the discovery files, such as `.well-known/nsdeploy.json`, that nsdeploy's tools read.
 

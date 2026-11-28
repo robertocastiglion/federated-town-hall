@@ -104,7 +104,10 @@ export class ActionBridgeClient {
         peer.postMessage({ protocol, type: "connect" }, origin, [channel.port2]);
         this.handshakeCleanup(); this.rejectHandshake = null; resolve();
       };
-      const timer = setTimeout(() => { this.handshakeCleanup(); reject(new Error("Action bridge unavailable. Check framing policy, callerOrigins and login; no action was sent.")); }, popup ? 120000 : 10000);
+      // Federated Town Hall edit: 30 s, not 10 s, for a hidden frame. A cold bridge on a
+      // public host loaded in 6.5-9 s (its modules load one after another), so 10 s
+      // often fell back to the partner's own window.
+      const timer = setTimeout(() => { this.handshakeCleanup(); reject(new Error("Action bridge unavailable. Check framing policy, callerOrigins and login; no action was sent.")); }, popup ? 120000 : 30000);
       window.addEventListener("message", receive);
     });
     // Attach rejection immediately even while waiting for the user's click.
